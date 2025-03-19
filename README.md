@@ -2,6 +2,12 @@
 
 A web application that aggregates and tracks competitive programming contests from LeetCode, CodeForces, and CodeChef platforms with YouTube solution integration.
 
+
+> **Important Note:** For admin access, use the following credentials:  
+> Email: admin@example.com  
+> Password: REDACTED
+
+
   [![Live Demo](https://img.shields.io/badge/LIVE_DEMO-Contest_Tracker_TLE_→-4F46E5?style=for-the-badge&labelColor=000000&logo=vercel&logoColor=white)](https://contest-tracker-tle-eliminators-zeta.vercel.app/)
 
   [![Video Demo](https://img.shields.io/badge/VIDEO_DEMO-Watch_Now_→-FF0000?style=for-the-badge&labelColor=000000&logo=youtube&logoColor=white)](https://youtu.be/BHFQ2s8JdZY)
