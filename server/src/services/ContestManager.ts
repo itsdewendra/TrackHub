@@ -13,18 +13,29 @@ export default class ContestManager {
             });
 
             if (existingContest) {
-                existingContest.contestName = contestData.contestName;
-                existingContest.contestStartDate = contestData.contestStartDate;
-                existingContest.contestEndDate = contestData.contestEndDate;
-                existingContest.contestDuration = contestData.contestDuration;
-                existingContest.contestUrl = contestData.contestUrl;
-                if (contestData.solutionUrl) existingContest.solutionUrl = contestData.solutionUrl;
-                await existingContest.save();
-                return existingContest;
+                const needsUpdate =
+                    existingContest.contestName !== contestData.contestName ||
+                    existingContest.contestStartDate.getTime() !== new Date(contestData.contestStartDate).getTime() ||
+                    existingContest.contestEndDate.getTime() !== new Date(contestData.contestEndDate).getTime() ||
+                    existingContest.contestDuration !== contestData.contestDuration ||
+                    existingContest.contestUrl !== contestData.contestUrl ||
+                    (contestData.solutionUrl && existingContest.solutionUrl !== contestData.solutionUrl);
+
+                if (needsUpdate) {
+                    existingContest.contestName = contestData.contestName;
+                    existingContest.contestStartDate = contestData.contestStartDate;
+                    existingContest.contestEndDate = contestData.contestEndDate;
+                    existingContest.contestDuration = contestData.contestDuration;
+                    existingContest.contestUrl = contestData.contestUrl;
+                    if (contestData.solutionUrl) existingContest.solutionUrl = contestData.solutionUrl;
+                    await existingContest.save();
+                    return { updated: true, contest: existingContest };
+                }
+                return { updated: false, contest: existingContest };
             } else {
                 const newContest = new Contest(contestData);
                 await newContest.save();
-                return newContest;
+                return { updated: true, contest: newContest, isNew: true };
             }
         } catch (error) {
             logger.error('Error updating/creating contest:', error);

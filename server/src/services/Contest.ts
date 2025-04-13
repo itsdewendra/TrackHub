@@ -36,13 +36,25 @@ class ContestService {
                 (results.codechef.count || 0) +
                 (results.codeforces.count || 0);
 
+            const newCount =
+                (results.leetcode.newCount || 0) +
+                (results.codechef.newCount || 0) +
+                (results.codeforces.newCount || 0);
+
+            const updatedCount =
+                (results.leetcode.updatedCount || 0) +
+                (results.codechef.updatedCount || 0) +
+                (results.codeforces.updatedCount || 0);
+
             const executionTime = (Date.now() - startTime) / 1000;
-            logger.info(`All contests updated successfully in ${executionTime.toFixed(2)} seconds. Total contests: ${totalCount}`);
+            logger.info(`All contests updated successfully in ${executionTime.toFixed(2)} seconds. Total contests: ${totalCount}, New: ${newCount}, Updated: ${updatedCount}`);
 
             return {
                 message: 'All contests updated successfully',
                 executionTime: `${executionTime.toFixed(2)} seconds`,
-                totalContestsUpdated: totalCount,
+                totalContestsProcessed: totalCount,
+                newContests: newCount,
+                updatedContests: updatedCount,
                 platformResults: results
             };
         } catch (error) {

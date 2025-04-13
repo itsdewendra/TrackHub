@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { ContestSchema } from "../types/contestTypes";
 import { getPlatformIcon, formatTime, getFormattedTimeStamp } from "../utils/helper";
 import { platformNames } from "../data/data";
-import { Search, Filter, Youtube, ExternalLink, Check, X, Loader2 } from "lucide-react";
+import { Search, Filter, Youtube, ExternalLink, Check, X, Loader2, RefreshCw } from "lucide-react";
 import { API_URL } from "../config";
 import useGlobalStore from "../zustand/globalStore";
 
@@ -19,6 +19,136 @@ const SolutionManagementPage: React.FC = () => {
     const [showPastOnly, setShowPastOnly] = useState(true);
     const currentTheme = useGlobalStore((state) => state.currentTheme);
     const navigate = useNavigate();
+
+    const [isUpdatingContests, setIsUpdatingContests] = useState(false);
+    const [isUpdatingSolutions, setIsUpdatingSolutions] = useState(false);
+    const [updatePlatform, setUpdatePlatform] = useState("all");
+
+    const handleUpdateContests = async () => {
+        try {
+            setIsUpdatingContests(true);
+            const token = localStorage.getItem("token");
+            if (!token) {
+                toast.error("Authentication required");
+                return;
+            }
+
+            let url = `${API_URL}/contests/update/all`;
+            if (updatePlatform !== "all") {
+                url = `${API_URL}/contests/update/${updatePlatform}`;
+            }
+
+            const response = await axios.post(
+                url,
+                {},
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (response.status === 200) {
+                toast.success(`${updatePlatform === "all" ? "All" : updatePlatform} contests updated successfully`);
+
+                const endDate = new Date();
+                const startDate = new Date();
+                startDate.setMonth(startDate.getMonth() - 6);
+                endDate.setMonth(endDate.getMonth() + 3);
+
+                const params = new URLSearchParams();
+                params.append("startDate", startDate.toISOString());
+                params.append("endDate", endDate.toISOString());
+
+                const contestsUrl = `${API_URL}/contests/get-contests?${params}`;
+
+                const contestsResponse = await axios.get(
+                    contestsUrl,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                );
+
+                if (contestsResponse.data.status && contestsResponse.data.status.code === 200) {
+                    setContests(contestsResponse.data.data);
+                }
+            }
+        } catch (error) {
+            console.error("Failed to update contests:", error);
+            if (axios.isAxiosError(error)) {
+                toast.error(error.response?.data?.status?.error || "Failed to update contests");
+            } else {
+                toast.error("An unexpected error occurred");
+            }
+        } finally {
+            setIsUpdatingContests(false);
+        }
+    };
+
+    const handleUpdateSolutions = async () => {
+        try {
+            setIsUpdatingSolutions(true);
+            const token = localStorage.getItem("token");
+            if (!token) {
+                toast.error("Authentication required");
+                return;
+            }
+
+            const url = `${API_URL}/contests/solutions/update-all`;
+
+            const response = await axios.post(
+                url,
+                {},
+                {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    }
+                }
+            );
+
+            if (response.status === 200) {
+                toast.success("Solution links updated successfully");
+
+                const endDate = new Date();
+                const startDate = new Date();
+                startDate.setMonth(startDate.getMonth() - 6);
+                endDate.setMonth(endDate.getMonth() + 3);
+
+                const params = new URLSearchParams();
+                params.append("startDate", startDate.toISOString());
+                params.append("endDate", endDate.toISOString());
+
+                const contestsUrl = `${API_URL}/contests/get-contests?${params}`;
+
+                const contestsResponse = await axios.get(
+                    contestsUrl,
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                );
+
+                if (contestsResponse.data.status && contestsResponse.data.status.code === 200) {
+                    setContests(contestsResponse.data.data);
+                }
+            }
+        } catch (error) {
+            console.error("Failed to update solution links:", error);
+            if (axios.isAxiosError(error)) {
+                toast.error(error.response?.data?.status?.error || "Failed to update solution links");
+            } else {
+                toast.error("An unexpected error occurred");
+            }
+        } finally {
+            setIsUpdatingSolutions(false);
+        }
+    };
+
 
     const youtubePlaylistLinks = {
         leetcode: "https://www.youtube.com/playlist?list=PLcXpkI9A-RZI6FhydNz3JBt_-p_i25Cbr",
@@ -224,6 +354,75 @@ const SolutionManagementPage: React.FC = () => {
                         Add YouTube solution links to contests
                     </p>
                 </div>
+
+                {/* Admin Actions Section */}
+                <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">
+                    <h2 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
+                        Admin Actions
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {/* Contest Update Section */}
+                        <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <h3 className="text-md font-medium text-gray-900 dark:text-white mb-3">
+                                Update Contests
+                            </h3>
+                            <div className="flex flex-col sm:flex-row gap-3">
+                                <select
+                                    value={updatePlatform}
+                                    onChange={(e) => setUpdatePlatform(e.target.value)}
+                                    className="px-3 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-md text-gray-700 dark:text-gray-300 focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400 focus:border-transparent"
+                                >
+                                    <option value="all">All Platforms</option>
+                                    <option value="leetcode">LeetCode</option>
+                                    <option value="codeforces">Codeforces</option>
+                                    <option value="codechef">CodeChef</option>
+                                </select>
+                                <button
+                                    onClick={handleUpdateContests}
+                                    disabled={isUpdatingContests}
+                                    className="flex items-center justify-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    {isUpdatingContests ? (
+                                        <>
+                                            <Loader2 size={18} className="animate-spin" />
+                                            <span>Updating...</span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <RefreshCw size={18} />
+                                            <span>Update Contests</span>
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Solution Update Section */}
+                        <div className="p-4 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                            <h3 className="text-md font-medium text-gray-900 dark:text-white mb-3">
+                                Update Solution Links
+                            </h3>
+                            <button
+                                onClick={handleUpdateSolutions}
+                                disabled={isUpdatingSolutions}
+                                className="flex items-center justify-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-md hover:bg-purple-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed w-full"
+                            >
+                                {isUpdatingSolutions ? (
+                                    <>
+                                        <Loader2 size={18} className="animate-spin" />
+                                        <span>Updating Solution Links...</span>
+                                    </>
+                                ) : (
+                                    <>
+                                        <Youtube size={18} />
+                                        <span>Update All Solution Links</span>
+                                    </>
+                                )}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
 
                 {/* YouTube Playlists Section */}
                 <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-5">

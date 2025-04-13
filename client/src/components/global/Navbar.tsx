@@ -58,6 +58,7 @@ const NavbarComponent = () => {
     const menuItems = [
         { name: "Contests", href: "/contest-tracker", icon: <Calendar size={18} /> },
         { name: "Bookmarks", href: "/bookmarks", icon: <BookmarkPlus size={18} /> },
+        { name: "Problems", href: "/problems", icon: <Code size={18} /> },
         ...(currentUserEmail === "admin@example.com" ? [
             { name: "Solution Management", href: "/solution-management", icon: <Youtube size={18} /> }
         ] : [])

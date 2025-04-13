@@ -29,7 +29,10 @@ export default class CodeforcesServices {
             });
 
             if (response.status === 200 && response.data.status === "OK") {
-                const data = response.data.result;
+                const data = response.data.result
+                .sort((a: CodeforcesContestApiResponse, b: CodeforcesContestApiResponse) => 
+                    b.startTimeSeconds - a.startTimeSeconds)
+                .slice(0, 10);
                 logger.info(`Retrieved ${data.length} Codeforces contests`);
 
                 const contestData = data.map((contest: CodeforcesContestApiResponse) =>

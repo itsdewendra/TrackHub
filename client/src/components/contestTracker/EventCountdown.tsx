@@ -38,7 +38,6 @@ const EventCountdown: React.FC<EventCountdownProps> = ({ expiryTimestamp, endTim
       const now = new Date().getTime();
       const currentStatus = calculateStatus();
       
-      // Calculate time difference based on status
       let difference = 0;
       if (currentStatus === "upcoming") {
         difference = expiryTimestamp.getTime() - now;
@@ -46,7 +45,6 @@ const EventCountdown: React.FC<EventCountdownProps> = ({ expiryTimestamp, endTim
         difference = endTimestamp.getTime() - now;
       }
 
-      // Don't update if event has ended
       if (currentStatus === "ended") {
         setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
         return;
@@ -60,21 +58,17 @@ const EventCountdown: React.FC<EventCountdownProps> = ({ expiryTimestamp, endTim
           seconds: Math.floor((difference / 1000) % 60)
         });
       } else {
-        // Recalculate status when timer reaches zero
         calculateStatus();
       }
     };
 
-    // Initial calculation
     calculateTimeLeft();
     
-    // Update every second
     const timer = setInterval(calculateTimeLeft, 1000);
     
     return () => clearInterval(timer);
   }, [expiryTimestamp, endTimestamp]);
 
-  // Render different UI based on event status
   const renderCountdown = () => {
     if (status === "ended") {
       return (

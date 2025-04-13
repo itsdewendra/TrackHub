@@ -11,6 +11,7 @@ import NotFound from './pages/NotFound';
 import ContestTracker from './pages/ContestTracker';
 import BookmarksPage from './pages/BookmarksPage';
 import SolutionManagementPage from './pages/SolutionManagementPage';
+import ProblemsPage from './pages/Problems';
 
 const App: React.FC = () => {
     return (
@@ -27,6 +28,7 @@ const App: React.FC = () => {
                             <Route element={<ProtectedRoute />}>
                                 <Route path="/contest-tracker" element={<ContestTracker />} />
                                 <Route path="/bookmarks" element={<BookmarksPage />} />
+                                <Route path="/problems" element={<ProblemsPage />} />
                                 <Route path="/solution-management" element={<SolutionManagementPage />} />
 
                             </Route>

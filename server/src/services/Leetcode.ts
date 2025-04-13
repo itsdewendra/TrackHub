@@ -68,7 +68,7 @@ export default class LeetcodeServices {
         }
     }
 
-    async getAllLeetcodePastContests(maxPages = 10): Promise<ContestType[]> {
+    async getAllLeetcodePastContests(maxPages = 1): Promise<ContestType[]> {
         try {
             logger.info(`Fetching all LeetCode past contests (up to ${maxPages} pages)...`);
 
@@ -140,6 +140,8 @@ export default class LeetcodeServices {
                 this.convertLeetcodeContestToSchemaData(contest)
             );
 
+            logger.info(`Fetched ${contestData.length} future contests from LeetCode API.`);
+
             return contestData;
         } catch (error) {
             logger.error('Error fetching LeetCode future contests:', error);
@@ -173,7 +175,7 @@ export default class LeetcodeServices {
             logger.info('Fetching LeetCode contests...');
 
             const futureContests = await this.getLeetcodeFutureContests();
-            const pastContests = await this.getAllLeetcodePastContests(10);
+            const pastContests = await this.getAllLeetcodePastContests();
 
             const allContests = [...futureContests, ...pastContests];
 

@@ -21,7 +21,7 @@ const youtube = google.youtube({
 });
 
 class ContestSolutionService {
-    private async fetchPlaylistItems(playlistId: string): Promise<any[]> {
+    private async fetchPlaylistItems(playlistId: string, maxResults: number = 10): Promise<any[]> {
         try {
             if (!YOUTUBE_API_KEY) {
                 logger.error('Cannot fetch playlist items: YOUTUBE_API_KEY not set');
@@ -31,7 +31,7 @@ class ContestSolutionService {
             const response = await youtube.playlistItems.list({
                 part: ['snippet'],
                 playlistId: playlistId,
-                maxResults: 50,
+                maxResults: maxResults,
             });
 
             return response.data.items as any[] || [];
@@ -70,6 +70,8 @@ class ContestSolutionService {
                 this.fetchPlaylistItems(codeforcesPlaylistId),
                 this.fetchPlaylistItems(codechefPlaylistId)
             ]);
+
+            logger.info(`Retrieved ${leetcodeVideos.length} LeetCode videos, ${codeforcesVideos.length} Codeforces videos, and ${codechefVideos.length} CodeChef videos`);
 
             const results = {
                 leetcode: await this.processLeetcodeVideos(leetcodeVideos),
@@ -117,10 +119,8 @@ class ContestSolutionService {
                     if (contest) {
                         contest.solutionUrl = solutionLink;
                         await contestManager.updateContest(contest);
-                        logger.info(`Updated solution link for ${platform} ${formattedContestId}: ${solutionLink}`);
                         updated++;
                     } else {
-                        logger.warn(`Contest not found for ${platform} ${formattedContestId}`);
                         notFound++;
                     }
                 }
@@ -129,6 +129,7 @@ class ContestSolutionService {
             }
         }
 
+        logger.info(`Processed ${videos.length} LeetCode videos: ${updated} updated, ${notFound} not found`);
         return { updated, notFound };
     }
 
@@ -146,8 +147,8 @@ class ContestSolutionService {
 
                 const normalizedContestName = this.normalizeContestName(baseContestName);
                 
-                logger.debug(`Video title: ${videoTitle}`);
-                logger.debug(`Normalized contest name: ${normalizedContestName}`);
+                // logger.debug(`Video title: ${videoTitle}`);
+                // logger.debug(`Normalized contest name: ${normalizedContestName}`);
 
                 const solutionLink = `https://www.youtube.com/watch?v=${video.snippet.resourceId.videoId}`;
                 const contest = await contestManager.getContestByName(normalizedContestName, platform);
@@ -155,10 +156,8 @@ class ContestSolutionService {
                 if (contest) {
                     contest.solutionUrl = solutionLink;
                     await contestManager.updateContest(contest);
-                    logger.info(`Updated solution link for ${platform} ${contest.contestName}: ${solutionLink}`);
                     updated++;
                 } else {
-                    logger.warn(`Contest not found for ${platform} ${normalizedContestName}`);
                     notFound++;
                 }
             } catch (error) {
@@ -166,6 +165,7 @@ class ContestSolutionService {
             }
         }
 
+        logger.info(`Processed ${videos.length} Codeforces videos: ${updated} updated, ${notFound} not found`);
         return { updated, notFound };
     }
 
@@ -189,10 +189,8 @@ class ContestSolutionService {
                     if (contest) {
                         contest.solutionUrl = solutionLink;
                         await contestManager.updateContest(contest);
-                        logger.info(`Updated solution link for ${platform} ${formattedContestId}: ${solutionLink}`);
                         updated++;
                     } else {
-                        logger.warn(`Contest not found for ${platform} ${formattedContestId}`);
                         notFound++;
                     }
                 }
@@ -201,6 +199,7 @@ class ContestSolutionService {
             }
         }
 
+        logger.info(`Processed ${videos.length} Codechef videos: ${updated} updated, ${notFound} not found`);
         return { updated, notFound };
     }
 

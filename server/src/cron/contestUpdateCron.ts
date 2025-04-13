@@ -6,8 +6,8 @@ import ContestSolutionService from '../services/ContestSolutionService';
 const scheduleContestUpdates = () => {
     logger.info('Setting up cron jobs');
 
-    // Contest updates - Run every day at 00:00, 06:00, 12:00, and 18:00
-    cron.schedule('0 0,6,12,18 * * *', async () => {
+    // Contest updates - Run twice a day at 00:00 and 12:00
+    cron.schedule('0 0,12 * * *', async () => {
         logger.info('Running scheduled contest update');
         try {
             await ContestService.updateAllContests();
@@ -17,8 +17,8 @@ const scheduleContestUpdates = () => {
         }
     });
 
-    // YouTube solution links update - midnight
-    cron.schedule('0 0 * * *', async () => {
+    // YouTube solution links update - Run twice a day at 00:00 and 12:00
+    cron.schedule('0 0,12 * * *', async () => {
         logger.info('Running scheduled YouTube solution links update');
         try {
             await ContestSolutionService.updateSolutionLinks();
@@ -48,7 +48,7 @@ const scheduleContestUpdates = () => {
                 logger.error('Error in initial YouTube solution links update:', error);
             }
         }, 5 * 60 * 1000); // 5m
-    }, 5000); // 5s
+    }, 30 * 1000); // 30s
 };
 
 export default scheduleContestUpdates;
