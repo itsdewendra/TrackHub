@@ -54,7 +54,7 @@ const Footer: React.FC = () => {
                     <div className="col-span-2 sm:col-span-1 mb-4 sm:mb-0">
                         <div className="flex items-center gap-2 mb-3">
                             <Code size={20} className="text-purple-500" />
-                            <span className="font-bold text-lg text-gray-900 dark:text-white">ContestTracker</span>
+                            <span className="font-bold text-lg text-gray-900 dark:text-white">TrackHub</span>
                         </div>
                         <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-400 mb-3">
                             Your one-stop solution for tracking competitive programming contests across multiple platforms.
@@ -120,7 +120,7 @@ const Footer: React.FC = () => {
 
                 <div className="flex flex-col items-center text-center sm:flex-row sm:justify-between sm:text-left text-xs text-gray-500 dark:text-gray-400">
                     <div className="mb-3 sm:mb-0">
-                        © {currentYear} Contest Tracker. All rights reserved.
+                        © {currentYear} TrackHub. All rights reserved.
                     </div>
                     <div className="flex flex-wrap justify-center gap-4">
                         <Link href="/terms" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">

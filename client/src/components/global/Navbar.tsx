@@ -92,7 +92,7 @@ const NavbarComponent = () => {
                 <NavbarBrand className="flex gap-2 justify-start">
                     <Link className="text-black dark:text-white flex items-center gap-2" href="/">
                         <Code size={30} className="text-purple-600 dark:text-purple-400" />
-                        <p className="font-bold text-xl hidden hover:text-black hover:dark:text-white sm:block">ContestTracker</p>
+                        <p className="font-bold text-xl hidden hover:text-black hover:dark:text-white sm:block">TrackHub</p>
                     </Link>
                 </NavbarBrand>
             </NavbarContent>

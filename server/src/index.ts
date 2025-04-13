@@ -29,7 +29,7 @@ app.use('/images', express.static(path.join(__dirname, '../public/images')));
 app.get('/', (req, res) => {
     res.status(200).json({
         status: 'success',
-        message: 'Contest Tracker API is running',
+        message: 'TrackHub API is running',
         version: '1.0.0'
     });
 });
