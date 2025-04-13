@@ -38,7 +38,7 @@ app.get('/', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/contests', contestRoutes);
 
-// Error handling middleware
+// Error handling middleware 
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
     logger.error('Unhandled error:', err);
     res.status(500).json({
