@@ -12,6 +12,8 @@ interface CodechefContestApiResponse {
     contest_name: string;
     contest_start_date: string;
     contest_end_date: string;
+    contest_start_date_iso?: string;
+    contest_end_date_iso?: string;
     contest_duration: string;
 }
 
@@ -51,8 +53,14 @@ export default class CodechefServices {
 
     private convertCodechefContestToSchemaData(contest: CodechefContestApiResponse): ContestType {
         try {
-            const startTime = new Date(contest.contest_start_date);
-            const endTime = new Date(contest.contest_end_date);
+            const startTime = contest.contest_start_date_iso 
+            ? new Date(contest.contest_start_date_iso) 
+            : new Date(contest.contest_start_date);
+            
+            const endTime = contest.contest_end_date_iso 
+            ? new Date(contest.contest_end_date_iso) 
+            : new Date(contest.contest_end_date);
+
             const duration = (endTime.getTime() - startTime.getTime()) / 1000;
 
             return generateContestSchemaDataFromApiData({
