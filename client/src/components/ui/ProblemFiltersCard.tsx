@@ -1,4 +1,4 @@
-import { ArrowUpDown, Loader2, RotateCw, Search, Tag, X } from "lucide-react";
+import { ArrowUpDown, Filter, Loader2, Search, Tag, X } from "lucide-react";
 import { CF_CONTEST_TYPE_KEYWORDS, CF_PROBLEM_INDICES, CF_RATING_RANGES, CF_TAGS } from "../../data/data";
 import { ProblemFiltersCardProps, SolvedStatusFilter, SortField } from "../../types/problemTypes";
 import React from "react";
@@ -220,8 +220,8 @@ const ProblemFiltersCard: React.FC<ProblemFiltersCardProps> = React.memo(({
                                     </>
                                 ) : (
                                     <>
-                                        <RotateCw size={16} />
-                                        <span>Reload</span>
+                                        <Filter size={16} />
+                                        <span>Apply Filters</span>
                                     </>
                                 )}
                             </button>
