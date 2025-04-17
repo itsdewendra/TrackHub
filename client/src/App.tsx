@@ -24,11 +24,11 @@ const App: React.FC = () => {
                             <Route path="/" element={<Home />} />
                             <Route path="/login" element={<Login />} />
                             <Route path="/register" element={<Register />} />
+                            <Route path="/problems" element={<ProblemsPage />} />
 
                             <Route element={<ProtectedRoute />}>
                                 <Route path="/contest-tracker" element={<ContestTracker />} />
                                 <Route path="/bookmarks" element={<BookmarksPage />} />
-                                <Route path="/problems" element={<ProblemsPage />} />
                                 <Route path="/solution-management" element={<SolutionManagementPage />} />
 
                             </Route>
