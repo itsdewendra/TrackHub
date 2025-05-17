@@ -14,7 +14,7 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-const MONGODB_URI = process.env.MONGODB_URI || 'REDACTED_MONGODB_URI';
+const MONGODB_URI = process.env.MONGODB_URI || '';
 
 // Middleware
 app.use(express.json());
