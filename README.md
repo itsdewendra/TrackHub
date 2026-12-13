@@ -163,4 +163,6 @@ cd client && npm run lint
 
 ## License
 
-Maintained by [Devendra Suryavanshi](https://github.com/itsdewendra).
+## License
+
+MIT License — see [LICENSE](LICENSE). Maintained by [Devendra Suryavanshi](https://github.com/itsdewendra).
