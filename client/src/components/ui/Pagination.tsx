@@ -33,7 +33,7 @@ const Pagination: React.FC<PaginationProps> = ({
       }
     } else {
       let startPage = Math.max(1, currentPage - 1);
-      let endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
+      const endPage = Math.min(totalPages, startPage + maxPagesToShow - 1);
       
       if (endPage - startPage < maxPagesToShow - 1) {
         startPage = Math.max(1, endPage - maxPagesToShow + 1);

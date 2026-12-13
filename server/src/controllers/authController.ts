@@ -2,9 +2,17 @@ import { Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
 import { v4 as uuidv4 } from 'uuid';
 import User, { IUser } from '../models/User';
+import { isAdminEmail } from '../middleware/authMiddleware';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 const JWT_EXPIRES_IN = '7d'; // 7 days
+
+const getJwtSecret = () => {
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+        throw new Error('JWT_SECRET environment variable is required');
+    }
+    return secret;
+};
 
 const generateToken = (user: IUser) => {
     return jwt.sign(
@@ -13,7 +21,7 @@ const generateToken = (user: IUser) => {
             userId: user.userId,
             email: user.email
         },
-        JWT_SECRET,
+        getJwtSecret(),
         { expiresIn: JWT_EXPIRES_IN }
     );
 };
@@ -21,6 +29,9 @@ const generateToken = (user: IUser) => {
 export const register = async (req: Request, res: Response) => {
     try {
         const { email, password } = req.body;
+        if (!email || !password) {
+            return res.status(400).json({ message: 'Email and password are required' });
+        }
 
         const existingUser = await User.findOne({ email });
         if (existingUser) {
@@ -45,6 +56,7 @@ export const register = async (req: Request, res: Response) => {
             user: {
                 userId: user.userId,
                 email: user.email,
+                isAdmin: isAdminEmail(user.email),
             },
         });
     } catch {
@@ -55,6 +67,9 @@ export const register = async (req: Request, res: Response) => {
 export const login = async (req: Request, res: Response) => {
     try {
         const { email, password } = req.body;
+        if (!email || !password) {
+            return res.status(400).json({ message: 'Email and password are required' });
+        }
 
         const user = await User.findOne({ email });
         if (!user) {
@@ -74,6 +89,7 @@ export const login = async (req: Request, res: Response) => {
             user: {
                 userId: user.userId,
                 email: user.email,
+                isAdmin: isAdminEmail(user.email),
             },
         });
     } catch {
@@ -94,6 +110,7 @@ export const getCurrentUser = async (req: Request & { user?: any }, res: Respons
             user: {
                 userId: user.userId,
                 email: user.email,
+                isAdmin: isAdminEmail(user.email),
             },
         });
     } catch {

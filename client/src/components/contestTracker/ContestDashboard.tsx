@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { Calendar, momentLocalizer, Views } from "react-big-calendar";
+import { Calendar, momentLocalizer, View, Views } from "react-big-calendar";
 import moment from "moment";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 import { ContestSchema } from "../../types/contestTypes";
@@ -22,7 +22,7 @@ const ContestDashboard: React.FC = () => {
     const [selectedContest, setSelectedContest] = useState<ContestSchema | null>(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [loading, setLoading] = useState(true);
-    const [calendarView, setCalendarView] = useState(Views.MONTH);
+    const [calendarView, setCalendarView] = useState<View>(Views.MONTH);
     const [calendarDate, setCalendarDate] = useState(new Date());
 
     const contests = useGlobalStore((state) => state.contests);
@@ -35,21 +35,11 @@ const ContestDashboard: React.FC = () => {
 
     const [upcomingContests, setUpcomingContests] = useState<ContestSchema[]>([]);
     const [loadingUpcoming, setLoadingUpcoming] = useState(true);
-    const [token, setToken] = useState<string | null>(null);
-
-    const getTokenFromLocalStorage = useCallback(() => {
-        const storedToken = localStorage.getItem("token");
-        if (storedToken && storedToken !== token) {
-            setToken(storedToken);
-            return storedToken;
-        }
-        return token;
-    }, [token]);
 
     const fetchUpcomingContests = useCallback(async () => {
         try {
             setLoadingUpcoming(true);
-            const currentToken = getTokenFromLocalStorage() || "";
+            const currentToken = localStorage.getItem("token") || "";
 
             const url = `${API_URL}/contests/get-upcoming-contests`;
             const response = await axios.get(url, {
@@ -91,7 +81,7 @@ const ContestDashboard: React.FC = () => {
     const fetchContests = useCallback(async (start: Date, end: Date) => {
         try {
             setLoading(true);
-            const currentToken = getTokenFromLocalStorage() || "";
+            const currentToken = localStorage.getItem("token") || "";
 
             setCurrentMonth({ start, end });
 
@@ -144,7 +134,7 @@ const ContestDashboard: React.FC = () => {
         resource: contest
     }));
 
-    const handleSelectEvent = (event: any) => {
+    const handleSelectEvent = (event: { resource: ContestSchema }) => {
         setSelectedContest(event.resource);
         setIsModalOpen(true);
     };
@@ -154,7 +144,7 @@ const ContestDashboard: React.FC = () => {
         setSelectedContest(null);
     };
 
-    const handleNavigate = (newDate: Date, view: any) => {
+    const handleNavigate = (newDate: Date, view: View) => {
         setCalendarDate(newDate);
 
         if (view === Views.MONTH) {
@@ -176,7 +166,7 @@ const ContestDashboard: React.FC = () => {
         }
     };
 
-    const handleViewChange = (view: any) => {
+    const handleViewChange = (view: View) => {
         setCalendarView(view);
 
         if (view === Views.MONTH) {

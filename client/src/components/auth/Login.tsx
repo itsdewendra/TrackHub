@@ -39,7 +39,8 @@ const Login: React.FC = () => {
         setIsSubmitting(true);
         try {
             await login(email, password);
-        } catch (err) {
+        } catch {
+            setFormError('Login failed');
         } finally {
             setIsSubmitting(false);
         }

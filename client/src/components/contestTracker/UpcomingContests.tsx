@@ -25,18 +25,18 @@ export const UpcomingContests = () => {
     useEffect(() => {
         (async () => {
             try {
-                let url = `https://node.codolio.com/api/contest-calendar/v1/all/get-upcoming-contests`;
+                const url = `https://node.codolio.com/api/contest-calendar/v1/all/get-upcoming-contests`;
                 const response = await axios.get(url);
                 const data = await response.data;
                 if (data.status.code !== 200) throw new Error(data.status.error);
                 setUpcomingContests(data.data);
-            } catch (error) {
+            } catch {
                 setError(true);
             } finally {
                 setLoading(false);
             }
         })();
-    }, []);
+    }, [setUpcomingContests]);
 
     useEffect(() => {
         if (platforms.length == 0) {

@@ -39,7 +39,7 @@ const ContestDetailModal: React.FC<ContestDetailModalProps> = ({ contest, onClos
                 });
 
                 if (response.status === 200 && response.data.user) {
-                    setCanEditSolution(response.data.user.email === "admin@example.com");
+                    setCanEditSolution(Boolean(response.data.user.isAdmin));
                 }
             } catch (error) {
                 console.error("Error fetching user info:", error);

@@ -25,10 +25,10 @@ import { API_URL } from "../../config";
 const NavbarComponent = () => {
     const { user, isAuthenticated, logout } = useAuth();
     const navigate = useNavigate();
-    const [currentUserEmail, setCurrentUserEmail] = useState<string | null>(null);
+    const [isAdmin, setIsAdmin] = useState<boolean>(Boolean(user?.isAdmin));
 
     useEffect(() => {
-        const fetchUserEmail = async () => {
+        const fetchUserInfo = async () => {
             try {
                 const token = localStorage.getItem('token');
 
@@ -42,7 +42,7 @@ const NavbarComponent = () => {
                     });
 
                     if (response.status === 200 && response.data.user) {
-                        setCurrentUserEmail(response.data.user.email);
+                        setIsAdmin(Boolean(response.data.user.isAdmin));
                     }
                 }
             } catch (error) {
@@ -51,7 +51,9 @@ const NavbarComponent = () => {
         };
 
         if (isAuthenticated) {
-            fetchUserEmail();
+            fetchUserInfo();
+        } else {
+            setIsAdmin(false);
         }
     }, [isAuthenticated]);
 
@@ -59,7 +61,7 @@ const NavbarComponent = () => {
         { name: "Contests", href: "/contest-tracker", icon: <Calendar size={18} /> },
         { name: "Bookmarks", href: "/bookmarks", icon: <BookmarkPlus size={18} /> },
         { name: "Problems", href: "/problems", icon: <Code size={18} /> },
-        ...(currentUserEmail === "admin@example.com" ? [
+        ...(isAdmin ? [
             { name: "Solution Management", href: "/solution-management", icon: <Youtube size={18} /> }
         ] : [])
     ];

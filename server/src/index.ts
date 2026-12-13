@@ -13,8 +13,14 @@ import { keepAlive } from './utils/keep-alive';
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3000;
 const MONGODB_URI = process.env.MONGODB_URI || '';
+const JWT_SECRET = process.env.JWT_SECRET || '';
+
+if (!MONGODB_URI || !JWT_SECRET) {
+    logger.error('MONGODB_URI and JWT_SECRET environment variables are required');
+    process.exit(1);
+}
 
 // Middleware
 app.use(express.json());
@@ -49,9 +55,8 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
     });
 });
 
-if (process.env.NODE_ENV === 'production') {
-    const url = process.env.SERVER_URL || '';
-    keepAlive(url);
+if (process.env.NODE_ENV === 'production' && process.env.SERVER_URL) {
+    keepAlive(process.env.SERVER_URL);
 }
 
 mongoose.connect(MONGODB_URI)

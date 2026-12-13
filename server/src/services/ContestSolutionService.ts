@@ -12,19 +12,20 @@ const contestManager = new ContestManager();
 const YOUTUBE_API_KEY = process.env.YOUTUBE_API_KEY;
 
 if (!YOUTUBE_API_KEY) {
-    logger.error('YOUTUBE_API_KEY environment variable not set');
+    logger.warn('YOUTUBE_API_KEY environment variable not set; skipping YouTube solution sync');
 }
 
-const youtube = google.youtube({
-    version: 'v3',
-    auth: YOUTUBE_API_KEY,
-});
+const youtube = YOUTUBE_API_KEY
+    ? google.youtube({
+          version: 'v3',
+          auth: YOUTUBE_API_KEY,
+      })
+    : null;
 
 class ContestSolutionService {
     private async fetchPlaylistItems(playlistId: string, maxResults: number = 10): Promise<any[]> {
         try {
-            if (!YOUTUBE_API_KEY) {
-                logger.error('Cannot fetch playlist items: YOUTUBE_API_KEY not set');
+            if (!youtube) {
                 return [];
             }
 

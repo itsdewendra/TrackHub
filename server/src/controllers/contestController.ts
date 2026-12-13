@@ -3,7 +3,7 @@ import ContestService from '../services/Contest';
 import ContestSolutionService from '../services/ContestSolutionService';
 import ContestManager from '../services/ContestManager';
 import logger from '../utils/logger';
-import User from '../models/User';
+import { isAdminEmail } from '../middleware/authMiddleware';
 
 const contestManager = new ContestManager();
 
@@ -53,9 +53,10 @@ export const updateAllSolutionLinks = async (req: Request, res: Response) => {
 export const updatePlatformContests = async (req: Request, res: Response) => {
     try {
         const { platform } = req.params;
+        const platformName = Array.isArray(platform) ? platform[0] : platform;
         let result;
 
-        switch (platform.toLowerCase()) {
+        switch (platformName.toLowerCase()) {
             case 'leetcode':
                 result = await ContestService.updateLeetcodeContests();
                 break;
@@ -155,7 +156,7 @@ export const updateSolutionUrl = async (req: Request, res: Response) => {
         }
 
         // permission to update solution url
-        if (userEmail !== "admin@example.com") {
+        if (!isAdminEmail(userEmail)) {
             return res.status(403).json({
                 status: {
                     code: 403,
@@ -269,7 +270,13 @@ export const getBookmarkedContests = async (req: Request, res: Response) => {
             data: contests
         });
     } catch (error) {
-
+        logger.error('Error fetching bookmarked contests:', error);
+        return res.status(500).json({
+            status: {
+                code: 500,
+                error: 'Failed to fetch bookmarked contests'
+            }
+        });
     }
 }
 

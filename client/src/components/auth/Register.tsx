@@ -50,7 +50,8 @@ const Register: React.FC = () => {
         setIsSubmitting(true);
         try {
             await register(email, password);
-        } catch (err) {
+        } catch {
+            setFormError('Registration failed');
         } finally {
             setIsSubmitting(false);
         }

@@ -11,7 +11,7 @@ import {
   bookmarkContest,
   getBookmarkedContests
 } from '../controllers/contestController';
-import { protect } from '../middleware/authMiddleware';
+import { protect, requireAdmin } from '../middleware/authMiddleware';
 
 const router = express.Router();
 
@@ -21,17 +21,17 @@ router.get('/get-upcoming-contests', protect as express.RequestHandler, getUpcom
 router.get('/get-bookmarked-contests', protect as express.RequestHandler, getBookmarkedContests as any);
 
 // Contest update routes
-router.post('/update/all', updateAllContests as any);
-router.post('/update/:platform', updatePlatformContests as any);
+router.post('/update/all', protect as express.RequestHandler, requireAdmin as express.RequestHandler, updateAllContests as any);
+router.post('/update/:platform', protect as express.RequestHandler, requireAdmin as express.RequestHandler, updatePlatformContests as any);
 router.post('/bookmarkContest', protect as express.RequestHandler, bookmarkContest as any)
 
 
 // Solution management routes
-router.get('/solutions/missing', getContestsWithoutSolutions as any);
-router.post('/solutions/update', protect as express.RequestHandler, updateSolutionUrl as any);
-router.post('/solutions/update-all', updateAllSolutionLinks as any);
+router.get('/solutions/missing', protect as express.RequestHandler, requireAdmin as express.RequestHandler, getContestsWithoutSolutions as any);
+router.post('/solutions/update', protect as express.RequestHandler, requireAdmin as express.RequestHandler, updateSolutionUrl as any);
+router.post('/solutions/update-all', protect as express.RequestHandler, requireAdmin as express.RequestHandler, updateAllSolutionLinks as any);
 
-// delete - temp turned off
-router.delete('/delete-all',protect as express.RequestHandler, deleteAllContests as any);
+// delete - admin only
+router.delete('/delete-all', protect as express.RequestHandler, requireAdmin as express.RequestHandler, deleteAllContests as any);
 
 export default router;

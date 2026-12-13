@@ -134,7 +134,13 @@ const useProblemData = (filters: ProblemsPageFilters, solvedProblemIds: Set<stri
         }
         const { problems: cfProblems, problemStatistics } = response.data.result;
 
-        const augmentedProblems = cfProblems.map((problem: any, index: number): Problem => {
+        const augmentedProblems = cfProblems.map((problem: {
+            contestId?: number;
+            index?: string;
+            name?: string;
+            rating?: number;
+            tags?: string[];
+        }, index: number): Problem => {
             const rating = problem.rating ?? null;
             const displayLevel = mapRatingToLevel(rating);
             const solvedCount = problemStatistics[index]?.solvedCount ?? null;
@@ -388,6 +394,7 @@ const ProblemsPage: React.FC = () => {
         if (!hasAppliedFilters && !isLoading) {
             fetchAndFilterProblems();
         }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     return (

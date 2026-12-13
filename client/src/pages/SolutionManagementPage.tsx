@@ -175,7 +175,7 @@ const SolutionManagementPage: React.FC = () => {
                 });
 
                 if (response.status === 200 && response.data.user) {
-                    setIsAuthorized(response.data.user.email === "admin@example.com");
+                    setIsAuthorized(Boolean(response.data.user.isAdmin));
                 } else {
                     setIsAuthorized(false);
                 }
@@ -220,7 +220,7 @@ const SolutionManagementPage: React.FC = () => {
                 } else {
                     toast.error("Failed to fetch contests");
                 }
-            } catch (error) {
+            } catch {
                 toast.error("Failed to fetch contests");
             }
         };

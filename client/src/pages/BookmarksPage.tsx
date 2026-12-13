@@ -257,7 +257,7 @@ const BookmarksPage: React.FC = () => {
                                             {["all", "upcoming", "ongoing", "ended"].map((status) => (
                                                 <button
                                                     key={status}
-                                                    onClick={() => setSelectedStatus(status as any)}
+                                                    onClick={() => setSelectedStatus(status as "all" | "upcoming" | "ongoing" | "ended")}
                                                     className={`px-3 py-1.5 text-sm rounded-full capitalize ${selectedStatus === status
                                                         ? "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400"
                                                         : "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
@@ -304,7 +304,7 @@ const BookmarksPage: React.FC = () => {
                         color="secondary"
                         variant="light"
                         selectedKey={selectedStatus}
-                        onSelectionChange={(key) => setSelectedStatus(key as any)}
+                        onSelectionChange={(key) => setSelectedStatus(key as "all" | "upcoming" | "ongoing" | "ended")}
                         classNames={{
                             base: "w-full",
                             tabList: "gap-2 w-full",

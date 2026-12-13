@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import axios from 'axios';
 import authService, { User } from '../services/authService';
 
 interface AuthContextType {
@@ -14,6 +15,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
     const context = useContext(AuthContext);
     if (context === undefined) {
@@ -82,8 +84,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             const response = await authService.login({ email, password });
             setUser(response.user);
             setIsAuthenticated(true);
-        } catch (err: any) {
-            setError(err.response?.data?.message || 'Login failed');
+        } catch (err: unknown) {
+            setError((axios.isAxiosError(err) ? err.response?.data?.message : undefined) || 'Login failed');
             setIsAuthenticated(false);
         } finally {
             setLoading(false);
@@ -97,8 +99,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
             const response = await authService.register({ email, password });
             setUser(response.user);
             setIsAuthenticated(true);
-        } catch (err: any) {
-            setError(err.response?.data?.message || 'Registration failed');
+        } catch (err: unknown) {
+            setError((axios.isAxiosError(err) ? err.response?.data?.message : undefined) || 'Registration failed');
             setIsAuthenticated(false);
         } finally {
             setLoading(false);

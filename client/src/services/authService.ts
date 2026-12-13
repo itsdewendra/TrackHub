@@ -30,6 +30,7 @@ export interface UserLoginData {
 export interface User {
     userId: string;
     email: string;
+    isAdmin?: boolean;
 }
 
 export interface AuthResponse {
@@ -66,7 +67,7 @@ const authService = {
         try {
             const response = await api.get('/auth/me');
             return response.data.user;
-        } catch (error) {
+        } catch {
             return null;
         }
     },

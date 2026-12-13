@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import type { PluginAPI } from "tailwindcss/types/config";
 import { nextui } from "@nextui-org/react";
 import flattenColorPalette from "tailwindcss/lib/util/flattenColorPalette";
 import tailwindcssAnimate from "tailwindcss-animate";
@@ -112,14 +113,14 @@ const config = {
     ],
 } satisfies Config
 
-function addVariablesForColors({ addBase, theme }: any) {
-    let allColors = flattenColorPalette(theme("colors"));
-    let newVars = Object.fromEntries(
+function addVariablesForColors({ addBase, theme }: PluginAPI) {
+    const allColors = flattenColorPalette(theme("colors"));
+    const newVars = Object.fromEntries(
         Object.entries(allColors).map(([key, val]) => [`--${key}`, val])
     );
 
     addBase({
-        ":root": newVars,
+        ":root": newVars as Record<string, string>,
     });
 }
 
